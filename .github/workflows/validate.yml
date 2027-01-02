@@ -1,0 +1,37 @@
+name: Validate Bicep
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Bicep
+        run: |
+          curl -sSLo bicep https://github.com/Azure/bicep/releases/latest/download/bicep-linux-x64
+          chmod +x bicep && sudo mv bicep /usr/local/bin/bicep
+          bicep --version
+
+      - name: Compiler les templates
+        run: bicep build infra/main.bicep --stdout > /dev/null
+
+      - name: Lint Bicep
+        run: bicep lint infra/main.bicep
+
+      - name: Compiler les paramètres
+        env:
+          LAB_ALERT_EMAIL: ci@example.com
+          LAB_SSH_PUBLIC_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlaceholderKeyUsedOnlyByTheContinuousIntegration ci
+        run: bicep build-params infra/main.bicepparam --stdout > /dev/null
+
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
