@@ -1,0 +1,18 @@
+# Valeurs personnelles
+.env
+
+# Clés et secrets
+*.pem
+*.key
+id_*
+azlab
+azlab.pub
+
+# Templates ARM compilés
+infra/**/*.json
+
+# Éditeurs et systèmes
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
